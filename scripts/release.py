@@ -131,6 +131,9 @@ def main():
         run('npx cap copy android')   # 다음 APK 빌드를 위해 android 쪽도 맞춰 둠
 
     bundle, checksum = zip_www(version)
+    sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+    import build_web
+    web = build_web.main(version)          # PC용 웹 버전 zip도 함께 만들어 릴리스에 올림
     tag = f'v{version}'
     base = f"https://github.com/{cfg['repo']}/releases/download/{tag}"
     manifest = {
@@ -151,7 +154,7 @@ def main():
         return
 
     # 1) 파일 먼저 올리고  2) 그다음 version.json 을 push (앱이 없는 파일을 가리키지 않도록)
-    assets = [bundle] + ([apk] if apk else [])
+    assets = [bundle, web] + ([apk] if apk else [])
     run([GH, 'release', 'create', tag, *assets, '--repo', cfg['repo'],
          '--title', f'계약소포 도우미 {version}', '--notes', a.notes])
     run(['git', 'add', '-A'])

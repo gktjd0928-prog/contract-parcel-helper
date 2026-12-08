@@ -87,15 +87,39 @@
   }
 
   // ---------- PDF 열기 ----------
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[data-src="${src}"]`)) { resolve(); return; }
+      const s = document.createElement('script');
+      s.src = src; s.dataset.src = src;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error(src + ' 을(를) 불러오지 못했습니다'));
+      document.head.appendChild(s);
+    });
+  }
+
   async function openDoc() {
     if (doc) return doc;
     if (!opening) {
       opening = (async () => {
         if (!lib) throw new Error('PDF 뷰어를 불러오지 못했습니다');
-        const res = await fetch(PDF_URL);
-        if (!res.ok) throw new Error('지침 파일이 앱에 없습니다');
-        const data = new Uint8Array(await res.arrayBuffer());
-        doc = await lib.getDocument({
+        let data;
+        const fileMode = location.protocol === 'file:';
+        if (fileMode) {
+          // 웹 버전을 파일로 연 경우(더블클릭): 브라우저가 파일 읽기를 막으므로
+          // 웹 버전에 함께 넣은 guide-data.js(지침 PDF를 글자로 바꾼 것)와 작업 파일을 스크립트로 불러옴
+          await loadScript('guide-data.js');
+          await loadScript('vendor/pdf.worker.min.js');   // 별도 작업 스레드 대신 화면 스레드에서 처리
+          if (!window.GUIDE_PDF_B64) throw new Error('지침 파일이 없습니다');
+          const bin = atob(window.GUIDE_PDF_B64);
+          data = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
+        } else {
+          const res = await fetch(PDF_URL);
+          if (!res.ok) throw new Error('지침 파일이 앱에 없습니다');
+          data = new Uint8Array(await res.arrayBuffer());
+        }
+        doc = await lib.getDocument(fileMode ? { data, isEvalSupported: false } : {
           data,
           cMapUrl: 'vendor/cmaps/',
           cMapPacked: true,

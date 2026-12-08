@@ -65,7 +65,7 @@
     volume: window.DEFAULT_TARIFF.defaultVolume ?? 0, years: 0,
     checked: (window.DEFAULT_TARIFF.defaultChecked || []).slice(),
     oneSpec: {}, steps: {},
-    opt15: false, manual: false, manualRates: {},
+    opt15: true, manual: false, manualRates: {},
     qty: [0, 0, 0, 0, 0, 0],
     updatedAt: null
   });
@@ -88,11 +88,11 @@
     let outLimit = 0;
     const discountableIdx = tariff.specs.map((s, i) => (s.discountable ? i : -1)).filter((i) => i >= 0);
 
-    const apply = (name, amount, targets, outside) => {
+    const apply = (name, amount, targets, outside, short) => {
       if (amount <= 0) return;
       targets.forEach((i) => { if (tariff.specs[i]) perSpec[i] += amount; });
       if (outside) outLimit += amount; else inLimit += amount;
-      applied.push({ name, amount, outside, specs: targets.map((i) => tariff.specs[i].name) });
+      applied.push({ name, short: short || name, amount, outside, specs: targets.map((i) => tariff.specs[i].name) });
     };
 
     tariff.discounts.forEach((d) => {
@@ -100,12 +100,12 @@
       if (d.years && !d.years.includes(q.years | 0)) return;   // 계약 기간이 맞지 않는 감액(신규·장기)은 적용 안 함
       let targets = d.specs || tariff.specs.map((s, i) => i);
       if (d.oneSpec) targets = [q.oneSpec?.[d.id] ?? 0];
-      apply(d.name, d.amount, targets, d.outsideLimit);
+      apply(d.name, d.amount, targets, d.outsideLimit, d.short);
     });
     tariff.steps.forEach((s) => {
       const amt = Math.min(s.max, (q.steps?.[s.id] | 0));
       if (vol < s.minVolume) return;
-      apply(s.name, amt, s.specs || tariff.specs.map((x, i) => i), s.outsideLimit);
+      apply(s.name, amt, s.specs || tariff.specs.map((x, i) => i), s.outsideLimit, s.short);
     });
 
     const manualVal = (key) => {
@@ -390,56 +390,134 @@
     }).join('') : '<div class="empty">저장된 견적이 없습니다.</div>';
   }
 
-  // ---------- 제안서 ----------
-  const profile = () => store.get(KEYS.profile, { office: '', name: '', phone: '' });
+  // ---------- 제안서 (첨부 제안서 양식) ----------
+  const profile = () => store.get(KEYS.profile, { office: '', title: '', name: '', phone: '' });
+
+  // '1,000통 이상' → '1천통 이상', '10,000통 이상' → '1만통 이상'
+  function volumeShort(label) {
+    const n = parseInt(String(label).replace(/[^0-9]/g, ''), 10);
+    if (!n) return label;
+    const t = n >= 10000 ? `${n / 10000}만통` : n >= 1000 ? `${n / 1000}천통` : `${n}통`;
+    return `${t} 이상`;
+  }
+
+  // 할인내역: '시스템100원, 구분코스50원, 이벤트100원'
+  const discountList = (r) => r.applied.map((a) => `${a.short}${won(a.amount)}원`).join(', ');
+  // 부가이용료: '도서지역 400원, 착불요금 500원 추가'
+  function extraFees() {
+    const n = tariff.notes.find((x) => x.title === '부가이용료');
+    if (!n) return '';
+    return n.items.map((it) => it.replace(/\s*\(제주행 포함\)\s*/, ' ').replace(/\s*추가$/, '').trim()).join(', ') + ' 추가';
+  }
+  const contactLine = (p) => {
+    const who = [p.title, p.name].filter(Boolean).join(' ');
+    return `${p.office || '소속 미입력'}${who ? ' : ' + who : ''}${p.phone ? ` ( ☎ ${p.phone} )` : ''}`;
+  };
 
   function buildMessage() {
     const r = compute(quote);
     const p = profile();
     const lines = [];
-    lines.push(`[우체국 계약소포 요금 제안] ${quote.client || '고객'}님`);
-    lines.push('');
-    lines.push(`계약 물량: 월 ${r.volumeLabel}`);
-    r.rows.forEach((row) => lines.push(`· ${row.name}(${row.size}): ${won(row.final)}원`));
+    lines.push(`[우체국 계약소포 제안서] ${quote.client || '고객'}님`);
+    lines.push(`계약종류(기간): ${quote.contractType || tariff.proposal.contractType}`);
+    lines.push(`계약요금(월평균 ${volumeShort(r.volumeLabel)} 발송 기준)`);
+    r.rows.forEach((row) => lines.push(`· ${row.name}${row.key === '0' ? '' : `(${row.size})`}: ${won(row.final)}원${row.disc && row.discountable ? ` (할인 ${won(row.disc)}원)` : ''}`));
     if (r.avg2 != null) lines.push(`· 2kg 평균: ${won(r.avg2)}원`);
     if (r.avg5 != null) lines.push(`· 5kg 평균: ${won(r.avg5)}원`);
+    if (r.applied.length) lines.push(`★(할인내역) ${discountList(r)}`);
+    if (extraFees()) lines.push(`★(부가이용료) ${extraFees()}`);
+    lines.push(`★${tariff.proposal.basis}`);
     lines.push('');
-    tariff.notes.forEach((n) => {
-      lines.push(`■ ${n.title}`);
-      n.items.forEach((it) => lines.push(`- ${it}`));
-    });
+    lines.push(`■ 손해배상: ${tariff.proposal.compensation}`);
     if (p.name || p.office) {
       lines.push('');
-      lines.push(`계약문의: ${`${p.office} ${p.name}`.trim()}${p.phone ? ` ${p.phone}` : ''}`);
+      lines.push(`■ 계약문의: ${contactLine(p)}`);
     }
     return lines.join('\n');
   }
 
+  // 제안서용 선 아이콘
+  const PI = (() => {
+    const s = (d, vb = '0 0 48 48') => `<svg viewBox="${vb}" aria-hidden="true">${d}</svg>`;
+    return {
+      pickup: s('<path d="M6 34h10l8 4h12a3 3 0 0 0 0-6h-8"/><path d="M6 30h6l8-3h6a3 3 0 0 1 0 6"/><rect x="20" y="8" width="16" height="14" rx="1.5"/><path d="M28 8v6M20 14h16"/>'),
+      hub: s('<path d="M5 40V18l19-10 19 10v22"/><path d="M12 40V25h24v15"/><path d="M12 30h24M12 35h24"/>'),
+      office: s('<path d="M7 40V16h34v24"/><path d="M4 16 24 6l20 10"/><rect x="18" y="26" width="12" height="14"/><rect x="11" y="21" width="6" height="5"/><rect x="31" y="21" width="6" height="5"/>'),
+      home: s('<path d="M7 22 24 8l17 14"/><path d="M11 19v21h26V19"/><rect x="20" y="28" width="8" height="12"/>'),
+      truck: s('<rect x="4" y="13" width="24" height="18" rx="2"/><path d="M28 19h8l6 7v5H28z"/><circle cx="12" cy="34" r="4"/><circle cx="35" cy="34" r="4"/><path d="M2 9h10M0 13h4"/>'),
+      swap: s('<rect x="6" y="12" width="36" height="24" rx="5"/><path d="M15 20h17l-4-4M33 28H16l4 4"/>'),
+      hands: s('<rect x="16" y="8" width="16" height="14" rx="1.5"/><path d="M24 8v14"/><path d="M4 28c4 0 7 2 10 5l4 3h10"/><path d="M44 28c-4 0-7 2-10 5l-4 3"/><path d="M4 40h8M36 40h8"/>'),
+      lock: s('<rect x="10" y="21" width="28" height="21" rx="3"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><circle cx="24" cy="31" r="3"/><path d="M24 34v3"/>'),
+      medal: s('<path d="M24 6c-9 0-16 7-16 16s7 16 16 16 16-7 16-16S33 6 24 6z"/><path d="M21 16l4-3v18"/><path d="M8 30C4 34 4 40 6 44M40 30c4 4 4 10 2 14"/><path d="M5 26c-2-4-1-9 2-12M43 26c2-4 1-9-2-12"/>')
+    };
+  })();
+
   function renderProposal() {
     const r = compute(quote);
     const p = profile();
+    const P = tariff.proposal;
+    const head = (row) => row.key === '0' ? esc(row.name) : `${esc(row.name)}<br><small>(${esc(row.size)})</small>`;
     $('#proposal').innerHTML = `
-      <div class="p-kicker">우체국 계약소포</div>
-      <h2>계약소포 요금 제안서</h2>
-      <div class="to">2026 개정 요금체계 기준</div>
-      <dl class="kv">
-        <dt>국명</dt><dd>${esc(p.office || '-')}</dd>
-        <dt>업체명</dt><dd>${esc(quote.client || '-')}</dd>
-        <dt>계약 물량</dt><dd>월 ${esc(r.volumeLabel)}</dd>
-        <dt>작성일</dt><dd>${todayISO()}</dd>
-      </dl>
-      <h3 class="p-h">1. 규격별 제안 요금</h3>
-      <div class="scroll-x"><table class="rate-table p-table">
-        <thead><tr><th>구분</th>${r.rows.map((row) => `<th>${esc(row.name)}<div class="meta">${esc(row.size)}</div></th>`).join('')}</tr></thead>
-        <tbody><tr><td>제안요금</td>${r.rows.map((row) => `<td class="final">${won(row.final)}</td>`).join('')}</tr></tbody>
-      </table></div>
-      ${(r.avg2 != null || r.avg5 != null) ? `<p class="p-avg">${r.avg2 != null ? `2kg 평균 <b>${won(r.avg2)}원</b>` : ''}${r.avg2 != null && r.avg5 != null ? ' · ' : ''}${r.avg5 != null ? `5kg 평균 <b>${won(r.avg5)}원</b>` : ''}</p>` : ''}
-      ${r.over ? `<div class="status bad">⚠ 감액 한도(${won(r.limit)}원)를 초과했습니다. 발송 전 조정하세요.</div>` : ''}
-      ${tariff.notes.map((n, i) => `
-        <h3 class="p-h">${i + 2}. ${esc(n.title)}</h3>
-        <ul>${n.items.map((it) => `<li>${esc(it)}</li>`).join('')}</ul>`).join('')}
-      <div class="sign">계약문의 · ${esc(p.office || '소속 미입력')} ${esc(p.name || '')}${p.phone ? ' · ' + esc(p.phone) : ''}</div>`;
+      <div class="pp">
+        <header class="pp-head">
+          <div class="pp-kicker">${esc(P.kicker)}</div>
+          <h2>${esc(P.title)}</h2>
+          <div class="pp-chevrons" aria-hidden="true"><i></i><i></i><i></i></div>
+        </header>
 
+        <div class="pp-bar"><b>사업수행역량</b><span>I Service Overview</span></div>
+        <h3 class="pp-h">${esc(P.overview.heading)}</h3>
+        <p class="pp-p">${P.overview.text}</p>
+        <div class="pp-cols">
+          <div>
+            <div class="pp-sub">■ 시설·장비 및 인력</div>
+            <div class="pp-stats">${P.overview.stats.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+          </div>
+          <div>
+            <div class="pp-sub">■ 배달 프로세스</div>
+            <div class="pp-flow">${P.overview.flow.map((t, i) => `<div class="pp-step">${[PI.pickup, PI.hub, PI.office, PI.home][i]}<span>${esc(t)}</span></div>`).join('<i class="pp-dots"></i>')}</div>
+          </div>
+        </div>
+
+        <h3 class="pp-h">소비자가 인정하는 최고의 배송품질</h3>
+        <div class="pp-quality">${P.quality.map((q) => `
+          <div class="pp-q">${PI[q.icon]}<div><div class="pp-pill">${esc(q.title)}</div>${q.lines.map((l) => `<div class="pp-ql">${esc(l)}</div>`).join('')}</div></div>`).join('')}
+        </div>
+        <div class="pp-awards">${PI.medal}<div><div class="pp-sub">■ 주요수상</div><ul>${P.awards.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div></div>
+
+        <div class="pp-bar"><b>계약소포 제안</b><span>I Service Proposal</span></div>
+        <div class="pp-meta">
+          <span>■ 계약종류(기간): ${esc(quote.contractType || P.contractType)}</span>
+          <b>업체명 : ${esc(quote.client || '-')}</b>
+        </div>
+        <div class="pp-sub">■ 계약요금(월평균 ${esc(volumeShort(r.volumeLabel))} 발송 기준)</div>
+        <div class="pp-tablewrap"><table class="pp-rate">
+          <thead><tr><th>구분</th>${r.rows.map((row) => `<th>${head(row)}</th>`).join('')}</tr></thead>
+          <tbody>
+            <tr><th>요금</th>${r.rows.map((row) => `<td>${won(row.base)}원</td>`).join('')}</tr>
+            <tr class="pp-disc"><th>할인금액</th>${r.rows.map((row) => `<td>${row.discountable && row.disc ? won(row.disc) + '원' : '-'}</td>`).join('')}</tr>
+            <tr class="pp-final"><th>최종요금</th>${r.rows.map((row) => `<td>${won(row.final)}원</td>`).join('')}</tr>
+          </tbody>
+        </table></div>
+        ${(r.avg2 != null || r.avg5 != null) ? `<p class="pp-avg">${r.avg2 != null ? `2kg 평균 <b>${won(r.avg2)}원</b>` : ''}${r.avg2 != null && r.avg5 != null ? ' · ' : ''}${r.avg5 != null ? `5kg 평균 <b>${won(r.avg5)}원</b>` : ''}</p>` : ''}
+        <ul class="pp-notes">
+          ${r.applied.length ? `<li>★(할인내역) ${esc(discountList(r))}</li>` : ''}
+          ${extraFees() ? `<li>★(부가이용료) ${esc(extraFees())}</li>` : ''}
+          <li>★${esc(P.basis)}</li>
+        </ul>
+        ${r.over ? `<div class="status bad no-capture">⚠ 감액 한도(${won(r.limit)}원)를 초과했습니다. 발송 전 조정하세요.</div>` : ''}
+
+        <div class="pp-sub">■ 손해배상</div>
+        <div class="pp-box">${esc(P.compensation)}</div>
+
+        <div class="pp-sub">■ 계약문의</div>
+        <div class="pp-sign">
+          <div class="pp-date">${todayISO()}</div>
+          <div class="pp-who">${esc(contactLine(p))}</div>
+        </div>
+      </div>`;
+
+    $('#p-contract').value = quote.contractType || P.contractType;
     const client = quote.clientId ? clients().find((c) => c.id === quote.clientId) : null;
     if (client && client.phone && !$('#p-phone').value) $('#p-phone').value = client.phone;
     $('#p-message').value = buildMessage();
@@ -462,11 +540,12 @@
     const wrap = document.createElement('div');
     wrap.className = 'capture';
     wrap.innerHTML = `<div class="proposal">${$('#proposal').innerHTML}</div>`;
+    wrap.querySelectorAll('.no-capture').forEach((el) => el.remove());
     document.body.appendChild(wrap);
     try {
       if (document.fonts?.ready) await document.fonts.ready;
-      const canvas = await window.html2canvas(wrap, { scale: 2, backgroundColor: '#ffffff', logging: false, useCORS: false });
-      return canvas.toDataURL('image/jpeg', 0.9);
+      const canvas = await window.html2canvas(wrap, { scale: 1.7, backgroundColor: '#ffffff', logging: false, useCORS: false });
+      return canvas.toDataURL('image/jpeg', 0.88);
     } finally {
       wrap.remove();
     }
@@ -498,6 +577,11 @@
   }
 
   function bindProposal() {
+    $('#p-contract').addEventListener('change', (e) => {
+      quote.contractType = e.target.value.trim() || tariff.proposal.contractType;
+      persistCurrent();
+      renderProposal();
+    });
     $('#btn-copy').addEventListener('click', async () => {
       toast((await copyText($('#p-message').value)) ? '복사했습니다' : '복사하지 못했습니다');
     });
@@ -682,6 +766,7 @@
     const p = profile();
     $('#s-office').value = p.office || '';
     $('#s-name').value = p.name || '';
+    $('#s-title').value = p.title || '';
     $('#s-phone').value = p.phone || '';
     $('#tariff-version').textContent = tariff.version;
 
@@ -703,7 +788,7 @@
       <input class="amt-input" inputmode="numeric" data-amt="${id}" value="${value}"> 원</label>`;
 
   function bindSettings() {
-    ['office', 'name', 'phone'].forEach((k) => {
+    ['office', 'title', 'name', 'phone'].forEach((k) => {
       $('#s-' + k).addEventListener('input', (e) => {
         const p = profile(); p[k] = e.target.value.trim(); store.set(KEYS.profile, p);
       });

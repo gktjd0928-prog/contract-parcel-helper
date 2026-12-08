@@ -1,9 +1,9 @@
 {
-  "version": "1.0.11",
-  "bundleUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.11/bundle-1.0.11.zip",
-  "checksum": "65a97ab4d86ac946246a5c2b983bd1776743addee09a80ae9c82fa07328c36f7",
-  "nativeBuild": 3,
-  "apkUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.9/contract-parcel-helper-1.0.9.apk",
-  "notes": "설정: 기준요금표는 수정할 수 없게 고정 (예전에 고쳐 둔 요금이 있어도 기본 요금으로 계산)",
-  "publishedAt": "2026-11-17T16:32:37+00:00"
+  "version": "1.0.12",
+  "bundleUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.12/bundle-1.0.12.zip",
+  "checksum": "b4e03a0fcac0336c6f680ca1577e69927e3ef8e47ed9fa8d77979bb07f7dee80",
+  "nativeBuild": 4,
+  "apkUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.12/contract-parcel-helper-1.0.12.apk",
+  "notes": "제안서를 '우체국 계약소포 제안서' 양식으로 새로 구성 (사업수행역량·배송품질·주요수상·계약요금표·할인내역·손해배상·계약문의, 칼라)\n설정에 직위 추가, 제안서 화면에 계약종류(기간) 입력\nPC용 웹 버전(zip) 함께 배포\n※ 이번 업데이트는 새 설치 파일(APK)이 필요합니다",
+  "publishedAt": "2026-12-08T23:12:29+00:00"
 }

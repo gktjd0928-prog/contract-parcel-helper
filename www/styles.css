@@ -406,3 +406,92 @@ body::before {
 .capture .status.bad { background: #fdecea; color: #b42318; }   /* 그림 도구가 color-mix를 못 읽어 단색으로 */
 .msg-text summary { font-size: 13px; color: var(--muted); cursor: pointer; margin-top: 6px; }
 .rate-table.edit td.num { text-align: right; padding: 9px 6px 9px 2px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text); }
+
+/* =========================================================
+   제안서 (첨부 '우체국 계약소포 제안서' 양식, 칼라)
+   ========================================================= */
+.proposal { padding: 0; }
+.proposal::before { display: none; }
+.pp { --pp-red: #b8312f; --pp-red-d: #8e2422; --pp-ink: #2b2623; --pp-kraft: #f2e8db; --pp-cream: #fbf7f1; --pp-gold: #c08a2b;
+  color: var(--pp-ink); font-size: 13.5px; line-height: 1.55; padding: 18px 16px 16px; }
+.pp svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 머리말: 제목 + 오른쪽 빨강·갈색 사선 장식 */
+.pp-head { position: relative; padding: 4px 0 14px; overflow: hidden; }
+.pp-kicker { font-size: 14px; color: #6b5d55; font-weight: 600; }
+.pp-head h2 { margin: 2px 0 0; font-size: 26px; font-weight: 900; letter-spacing: -0.03em; color: var(--pp-ink); position: relative; z-index: 1; }
+.pp-chevrons { position: absolute; right: -18px; top: -10px; bottom: 0; width: 30%; display: flex; gap: 6px; transform: skewX(-28deg); opacity: .95; }
+.pp-chevrons i { flex: 1; background: var(--pp-red); }
+.pp-chevrons i:nth-child(2) { background: var(--kraft); }
+.pp-chevrons i:nth-child(3) { background: #d9a07a; opacity: .55; }
+
+/* 구역 띠 */
+.pp-bar { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 10px; padding: 7px 14px;
+  background: linear-gradient(90deg, var(--pp-red-d), var(--pp-red)); color: #fff; border-radius: 0 18px 0 0;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+.pp-bar b { font-size: 15px; font-weight: 800; }
+.pp-bar span { font-size: 13px; opacity: .9; font-weight: 600; }
+.pp-h { margin: 12px 0 6px; font-size: 15px; font-weight: 800; padding-bottom: 5px; border-bottom: 2px solid var(--pp-kraft); }
+.pp-p { margin: 0 0 10px; color: #4a403a; }
+.pp-p b { color: var(--pp-red-d); }
+.pp-sub { margin: 12px 0 6px; font-weight: 800; font-size: 13.5px; }
+
+/* 시설·장비 및 인력 / 배달 프로세스 */
+.pp-cols { display: grid; grid-template-columns: 1fr; gap: 4px 16px; }
+.pp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; background: var(--pp-cream); border: 1px solid #eadfce; border-radius: 10px; padding: 10px 12px; }
+.pp-stats div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px dashed #e3d6c3; padding: 2px 0; }
+.pp-stats span { color: #6b5d55; }
+.pp-stats b { color: var(--pp-red-d); font-variant-numeric: tabular-nums; }
+.pp-flow { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 4px 0; }
+.pp-step { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--pp-red); width: 64px; }
+.pp-step svg { width: 40px; height: 40px; padding: 7px; background: #fbeceb; border-radius: 12px; }
+.pp-step span { font-size: 11.5px; color: var(--pp-ink); font-weight: 600; white-space: nowrap; }
+.pp-dots { flex: 1; border-top: 2px dotted var(--kraft); margin-top: -18px; min-width: 6px; }
+
+/* 배송품질 4칸 */
+.pp-quality { display: grid; grid-template-columns: 1fr; gap: 8px; background: var(--pp-cream); border-radius: 12px; padding: 10px; }
+.pp-q { display: flex; gap: 10px; align-items: flex-start; }
+.pp-q > svg { flex: none; width: 40px; height: 40px; color: var(--pp-red); }
+.pp-pill { display: inline-block; background: var(--pp-red); color: #fff; font-weight: 800; font-size: 13px; padding: 1px 12px; border-radius: 0 12px 0 0; margin-bottom: 2px; }
+.pp-ql { font-size: 12.5px; color: #4a403a; }
+
+/* 주요수상 */
+.pp-awards { display: flex; gap: 12px; align-items: center; margin-top: 10px; padding: 8px 12px; border: 1px solid #efdcb4; background: #fffaf0; border-radius: 12px; }
+.pp-awards > svg { flex: none; width: 46px; height: 46px; color: var(--pp-gold); }
+.pp-awards .pp-sub { margin: 0 0 2px; }
+.pp-awards ul { margin: 0; padding-left: 14px; font-size: 12.5px; }
+.pp-awards li::marker { color: var(--pp-gold); }
+
+/* 계약소포 제안 */
+.pp-meta { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; font-weight: 700; }
+.pp-meta b { font-size: 16px; color: var(--pp-red-d); }
+.pp-tablewrap { overflow-x: auto; border-radius: 10px; border: 1.5px solid #d9c9b3; }
+.pp-rate { width: 100%; min-width: 560px; border-collapse: collapse; font-variant-numeric: tabular-nums; text-align: center; }
+.pp-rate th, .pp-rate td { border: 1px solid #e3d6c3; padding: 8px 4px; white-space: nowrap; }
+.pp-rate thead th { background: var(--pp-kraft); font-weight: 800; font-size: 13.5px; line-height: 1.25; }
+.pp-rate thead th small { font-weight: 600; font-size: 11.5px; color: #6b5d55; }
+.pp-rate tbody th { background: var(--pp-cream); font-weight: 800; width: 76px; }
+.pp-rate tr.pp-disc td { color: #9a6438; }
+.pp-rate tr.pp-final th { background: var(--pp-red); color: #fff; }
+.pp-rate tr.pp-final td { background: #fbeceb; color: var(--pp-red-d); font-weight: 900; font-size: 14.5px; }
+.pp-avg { margin: 6px 2px 0; font-size: 13px; }
+.pp-notes { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; font-weight: 600; }
+.pp-notes li { margin: 2px 0; }
+.pp-box { border: 1.5px solid var(--pp-ink); border-radius: 4px; padding: 8px 10px; font-size: 13px; background: #fff; }
+
+/* 계약문의 */
+.pp-sign { text-align: center; margin-top: 4px; padding: 12px 8px; border-top: 2px solid var(--pp-kraft); }
+.pp-date { font-size: 14px; color: #4a403a; margin-bottom: 4px; }
+.pp-who { font-size: 16px; font-weight: 800; }
+
+/* 넓은 화면·그림으로 찍을 때는 두 칸 배치 */
+@media (min-width: 560px) {
+  .pp-cols { grid-template-columns: 1.05fr 1fr; }
+  .pp-quality { grid-template-columns: 1fr 1fr; }
+}
+.capture { width: 760px; }
+.capture .pp { font-size: 14px; padding: 22px 22px 18px; }
+.capture .pp-cols { grid-template-columns: 1.05fr 1fr; }
+.capture .pp-quality { grid-template-columns: 1fr 1fr; }
+.capture .pp-tablewrap { overflow: visible; }
+.capture .pp-head h2 { font-size: 30px; }

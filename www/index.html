@@ -86,6 +86,10 @@
       <div class="proposal" id="proposal"></div>
       <div class="card">
         <label class="field">
+          <span>계약종류(기간)</span>
+          <input id="p-contract" type="text" placeholder="예: 일반계약 (12개월)">
+        </label>
+        <label class="field">
           <span>받는 사람 휴대폰</span>
           <input id="p-phone" type="tel" inputmode="tel" placeholder="010-0000-0000">
         </label>
@@ -189,11 +193,12 @@
 
       <h2 class="section-title">담당자 정보 <small>제안서에 표시</small></h2>
       <div class="card">
-        <label class="field"><span>소속 (우체국명)</span><input id="s-office" type="text" placeholder="예: ○○우체국"></label>
+        <label class="field"><span>소속 (제안서 계약문의에 표시)</span><input id="s-office" type="text" placeholder="예: 장성우체국 마케팅실"></label>
         <div class="row2">
+          <label class="field"><span>직위</span><input id="s-title" type="text" placeholder="예: 팀장"></label>
           <label class="field"><span>이름</span><input id="s-name" type="text"></label>
-          <label class="field"><span>연락처</span><input id="s-phone" type="tel" inputmode="tel"></label>
         </div>
+        <label class="field"><span>연락처</span><input id="s-phone" type="tel" inputmode="tel" placeholder="010-0000-0000"></label>
       </div>
 
       <h2 class="section-title">기준요금표 <small id="tariff-version"></small></h2>
