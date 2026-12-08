@@ -414,28 +414,6 @@
     return `${p.office || '소속 미입력'}${who ? ' : ' + who : ''}${p.phone ? ` ( ☎ ${p.phone} )` : ''}`;
   };
 
-  function buildMessage() {
-    const r = compute(quote);
-    const p = profile();
-    const lines = [];
-    lines.push(`[우체국 계약소포 제안서] ${quote.client || '고객'}님`);
-    lines.push(`계약종류(기간): ${quote.contractType || tariff.proposal.contractType}`);
-    lines.push(`계약요금(월평균 ${volumeShort(r.volumeLabel)} 발송 기준)`);
-    r.rows.forEach((row) => lines.push(`· ${row.name}${row.key === '0' ? '' : `(${row.size})`}: ${won(row.final)}원${row.disc && row.discountable ? ` (할인 ${won(row.disc)}원)` : ''}`));
-    if (r.avg2 != null) lines.push(`· 2kg 평균: ${won(r.avg2)}원`);
-    if (r.avg5 != null) lines.push(`· 5kg 평균: ${won(r.avg5)}원`);
-    if (r.applied.length) lines.push(`★(할인내역) ${discountList(r)}`);
-    if (extraFees()) lines.push(`★(부가이용료) ${extraFees()}`);
-    lines.push(`★${tariff.proposal.basis}`);
-    lines.push('');
-    lines.push(`■ 손해배상: ${tariff.proposal.compensation}`);
-    if (p.name || p.office) {
-      lines.push('');
-      lines.push(`■ 계약문의: ${contactLine(p)}`);
-    }
-    return lines.join('\n');
-  }
-
   // 제안서용 선 아이콘
   const PI = (() => {
     const s = (d, vb = '0 0 48 48') => `<svg viewBox="${vb}" aria-hidden="true">${d}</svg>`;
@@ -520,16 +498,6 @@
     $('#p-contract').value = quote.contractType || P.contractType;
     const client = quote.clientId ? clients().find((c) => c.id === quote.clientId) : null;
     if (client && client.phone && !$('#p-phone').value) $('#p-phone').value = client.phone;
-    $('#p-message').value = buildMessage();
-  }
-
-  async function copyText(text) {
-    try { await navigator.clipboard.writeText(text); return true; }
-    catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      const ok = document.execCommand('copy'); ta.remove(); return ok;
-    }
   }
 
   // ---------- 제안서를 그림(JPEG)으로 ----------
@@ -551,11 +519,10 @@
     }
   }
 
-  // 문자에 함께 넣을 짧은 글 (전체 글을 함께 보내기 선택 시 문자 내용 전체)
+  // 문자·공유에 그림과 함께 넣는 짧은 인사말
   function smsCaption() {
-    if ($('#p-with-text').checked) return $('#p-message').value;
     const p = profile();
-    const who = `${p.office || ''} ${p.name || ''}`.trim();
+    const who = [p.office, p.title, p.name].filter(Boolean).join(' ');
     return `[우체국 계약소포 요금 제안] ${quote.client || '고객'}님께 요금 제안서를 보내드립니다.`
       + (who || p.phone ? `\n계약문의: ${who}${p.phone ? ' ' + p.phone : ''}` : '');
   }
@@ -582,10 +549,6 @@
       persistCurrent();
       renderProposal();
     });
-    $('#btn-copy').addEventListener('click', async () => {
-      toast((await copyText($('#p-message').value)) ? '복사했습니다' : '복사하지 못했습니다');
-    });
-
     // 공유: 제안서 그림을 카카오톡·메일 등으로
     $('#btn-share').addEventListener('click', (e) => withBusy(e.currentTarget, '그림 만드는 중…', async () => {
       try {
