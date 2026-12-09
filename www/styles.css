@@ -494,3 +494,29 @@ body::before {
 .capture .pp-quality { grid-template-columns: 1fr 1fr; }
 .capture .pp-tablewrap { overflow: visible; }
 .capture .pp-head h2 { font-size: 30px; }
+
+/* ---- 제안서: 규격 허용한도 표 ---- */
+.pp-sub small { font-weight: 600; color: #7b716a; font-size: 11.5px; }
+.pp-tol { min-width: 420px; }
+.pp-tol tbody th { width: 82px; }
+.pp-tol td { font-weight: 700; color: var(--pp-red-d); }
+
+/* ---- 인쇄: 제안서만 A4에 칼라로 ---- */
+@media print {
+  @page { size: A4; margin: 10mm; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html, body { background: #fff !important; }
+  body::before, .appbar, .tabbar, .fab, .toast, .zoom-badge, .sheet-backdrop, .no-capture { display: none !important; }
+  main { padding: 0 !important; max-width: none !important; margin: 0 !important; }
+  .view { display: none !important; }
+  #view-proposal { display: block !important; }
+  #view-proposal > :not(#proposal) { display: none !important; }
+  .proposal { border: 0 !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; }
+  .pp { padding: 0 !important; font-size: 12px; }
+  .pp-head h2 { font-size: 26px; }
+  .pp-cols { grid-template-columns: 1.05fr 1fr !important; }
+  .pp-quality { grid-template-columns: 1fr 1fr !important; }
+  .pp-tablewrap { overflow: visible !important; }
+  .pp-rate, .pp-tol { min-width: 0 !important; }
+  .pp-bar, .pp-tablewrap, .pp-quality, .pp-awards, .pp-box, .pp-sign, .pp-cols, .pp-notes { break-inside: avoid; }
+}

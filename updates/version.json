@@ -1,9 +1,9 @@
 {
-  "version": "1.0.13",
-  "bundleUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.13/bundle-1.0.13.zip",
-  "checksum": "285b5cfd0a16d4745a35cb8e3db0ef6609e91a269ad2f5822ea6bcffa6fadfb5",
-  "nativeBuild": 4,
-  "apkUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.12/contract-parcel-helper-1.0.12.apk",
-  "notes": "제안서 화면: '글 내용도 함께 보내기'와 '글 복사'를 없애고, 그림 공유·문자 보내기(그림+짧은 인사말)만 남김",
-  "publishedAt": "2026-12-08T23:17:52+00:00"
+  "version": "1.0.14",
+  "bundleUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.14/bundle-1.0.14.zip",
+  "checksum": "08f0281bf57fc3de49948458198b1a1050de64817a90104bdc47a950ec096a1e",
+  "nativeBuild": 5,
+  "apkUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.14/contract-parcel-helper-1.0.14.apk",
+  "notes": "제안서: 인쇄 버튼 추가(프린터·PDF 저장, A4 칼라), 계약요금표 아래 2kg·5kg 평균 삭제, 업무처리지침의 '규격 허용한도'(중량·크기) 추가\n※ 이번 업데이트는 새 설치 파일(APK)이 필요합니다",
+  "publishedAt": "2026-12-09T03:01:24+00:00"
 }

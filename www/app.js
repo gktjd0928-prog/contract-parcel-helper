@@ -414,6 +414,25 @@
     return `${p.office || '소속 미입력'}${who ? ' : ' + who : ''}${p.phone ? ` ( ☎ ${p.phone} )` : ''}`;
   };
 
+  // 규격 허용한도 (업무처리지침 29쪽 [별표 3] 2.): 중량·크기를 규격별로 한 표에
+  function toleranceBlock() {
+    const t = tariff.tolerance;
+    if (!t) return '';
+    const cols = t.weight.rows.map(([w], i) => ({ w, s: t.size.rows[i][0], wt: t.weight.rows[i][1], st: t.size.rows[i][1] }));
+    return `
+        <div class="pp-sub">■ 규격 허용한도 <small>(우체국 계약소포 업무처리지침)</small></div>
+        <div class="pp-tablewrap"><table class="pp-rate pp-tol">
+          <thead><tr><th>구분</th>${cols.map((c) => `<th>${esc(c.w)}<br><small>(${esc(c.s)})</small></th>`).join('')}</tr></thead>
+          <tbody>
+            <tr><th>중량 허용</th>${cols.map((c) => `<td>${esc(c.wt)}</td>`).join('')}</tr>
+            <tr><th>크기 허용</th>${cols.map((c) => `<td>${esc(c.st)}</td>`).join('')}</tr>
+          </tbody>
+        </table></div>
+        <ul class="pp-notes">
+          <li>★크기는 160cm 이하가 원칙이며, 다량 계약 시 200cm 이하(한 변 130cm 이하)까지 접수할 수 있습니다. 이 경우 30kg(160cm) 요금의 150% 이상을 적용합니다.</li>
+        </ul>`;
+  }
+
   // 제안서용 선 아이콘
   const PI = (() => {
     const s = (d, vb = '0 0 48 48') => `<svg viewBox="${vb}" aria-hidden="true">${d}</svg>`;
@@ -477,13 +496,14 @@
             <tr class="pp-final"><th>최종요금</th>${r.rows.map((row) => `<td>${won(row.final)}원</td>`).join('')}</tr>
           </tbody>
         </table></div>
-        ${(r.avg2 != null || r.avg5 != null) ? `<p class="pp-avg">${r.avg2 != null ? `2kg 평균 <b>${won(r.avg2)}원</b>` : ''}${r.avg2 != null && r.avg5 != null ? ' · ' : ''}${r.avg5 != null ? `5kg 평균 <b>${won(r.avg5)}원</b>` : ''}</p>` : ''}
         <ul class="pp-notes">
           ${r.applied.length ? `<li>★(할인내역) ${esc(discountList(r))}</li>` : ''}
           ${extraFees() ? `<li>★(부가이용료) ${esc(extraFees())}</li>` : ''}
           <li>★${esc(P.basis)}</li>
         </ul>
         ${r.over ? `<div class="status bad no-capture">⚠ 감액 한도(${won(r.limit)}원)를 초과했습니다. 발송 전 조정하세요.</div>` : ''}
+
+        ${toleranceBlock()}
 
         <div class="pp-sub">■ 손해배상</div>
         <div class="pp-box">${esc(P.compensation)}</div>
@@ -549,6 +569,20 @@
       persistCurrent();
       renderProposal();
     });
+    // 인쇄: 인쇄용 스타일(styles.css @media print)로 제안서만 A4에 맞춰 인쇄 창을 엶
+    //  - 앱: 안드로이드 인쇄 창(프린터 선택·PDF로 저장)  - 웹 버전: 브라우저 인쇄 창
+    $('#btn-print').addEventListener('click', async () => {
+      renderProposal();
+      const name = `계약소포_요금제안서_${(quote.client || '고객').replace(/[\/:*?"<>|]/g, '')}_${todayISO()}`;
+      const P = sharePlugin();
+      try {
+        if (P && P.printPage) await P.printPage({ name });
+        else window.print();
+      } catch (err) {
+        toast('인쇄 창을 열지 못했습니다: ' + (err.message || err));
+      }
+    });
+
     // 공유: 제안서 그림을 카카오톡·메일 등으로
     $('#btn-share').addEventListener('click', (e) => withBusy(e.currentTarget, '그림 만드는 중…', async () => {
       try {
