@@ -467,7 +467,7 @@ body::before {
 .pp-rate tr.pp-final th { background: var(--pp-red); color: #fff; }
 .pp-rate tr.pp-final td { background: #fbeceb; color: var(--pp-red-d); font-weight: 900; font-size: 14.5px; }
 .pp-avg { margin: 6px 2px 0; font-size: 13px; }
-.pp-notes { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; font-weight: 600; }
+.proposal .pp-notes { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; font-weight: 600; }
 .pp-notes li { margin: 2px 0; }
 .pp-box { border: 1.5px solid var(--pp-ink); border-radius: 4px; padding: 8px 10px; font-size: 13px; background: #fff; }
 
@@ -488,15 +488,11 @@ body::before {
 .capture .pp-tablewrap { overflow: visible; }
 .capture .pp-head h2 { font-size: 30px; }
 
-/* ---- 제안서: 규격 허용한도 표 ---- */
 .pp-sub small { font-weight: 600; color: #7b716a; font-size: 11.5px; }
-.pp-tol { min-width: 420px; }
-.pp-tol tbody th { width: 82px; }
-.pp-tol td { font-weight: 700; color: var(--pp-red-d); }
 
-/* ---- 인쇄: 제안서만 A4에 칼라로 ---- */
+/* ---- 인쇄: 제안서만 A4 한 장에 칼라로 (칸·줄 높이를 줄여 한 쪽에 맞춤) ---- */
 @media print {
-  @page { size: A4; margin: 10mm; }
+  @page { size: A4; margin: 8mm 9mm; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   html, body { background: #fff !important; }
   body::before, .appbar, .tabbar, .fab, .toast, .zoom-badge, .sheet-backdrop, .no-capture { display: none !important; }
@@ -505,11 +501,57 @@ body::before {
   #view-proposal { display: block !important; }
   #view-proposal > :not(#proposal) { display: none !important; }
   .proposal { border: 0 !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; }
-  .pp { padding: 0 !important; font-size: 12px; }
-  .pp-head h2 { font-size: 26px; }
-  .pp-cols { grid-template-columns: 1.05fr 1fr !important; }
-  .pp-quality { grid-template-columns: 1fr 1fr !important; }
+
+  .pp { padding: 0 !important; font-size: 11.5px; line-height: 1.42; }
+  .pp-head { padding: 0 0 4px; }
+  .pp-kicker { font-size: 11px; }
+  .pp-head h2 { font-size: 25px; margin: 0; }
+  .pp-chevrons { top: -4px; }
+  .pp-bar { margin: 9px 0 6px; padding: 4px 12px; border-radius: 0 12px 0 0; }
+  .pp-bar b { font-size: 13.5px; }
+  .pp-bar span { font-size: 11px; }
+  .pp-h { margin: 6px 0 4px; font-size: 13px; padding-bottom: 2px; }
+  .pp-p { margin: 0 0 4px; }
+  .pp-sub { margin: 7px 0 4px; font-size: 12px; }
+  .pp-cols { grid-template-columns: 1.05fr 1fr !important; gap: 2px 12px; }
+  .pp-stats { padding: 6px 10px; gap: 2px 10px; }
+  .pp-stats div { padding: 1px 0; }
+  .pp-flow { padding: 0; }
+  .pp-step { width: 52px; gap: 2px; }
+  .pp-step svg { width: 34px; height: 34px; padding: 5px; border-radius: 9px; }
+  .pp-step span { font-size: 10.5px; }
+  .pp-dots { margin-top: -12px; }
+  .pp-quality { grid-template-columns: 1fr 1fr !important; gap: 6px 12px; padding: 8px 10px; }
+  .pp-q { gap: 7px; }
+  .pp-q > svg { width: 30px; height: 30px; }
+  .pp-pill { font-size: 11.5px; padding: 0 10px; margin-bottom: 1px; }
+  .pp-ql { font-size: 11px; line-height: 1.35; }
+  .pp-awards { margin-top: 7px; padding: 6px 12px; gap: 10px; }
+  .pp-awards > svg { width: 36px; height: 36px; }
+  .proposal .pp-awards ul { font-size: 11px; line-height: 1.4; }
+  .pp-meta b { font-size: 14.5px; }
   .pp-tablewrap { overflow: visible !important; }
-  .pp-rate, .pp-tol { min-width: 0 !important; }
-  .pp-bar, .pp-tablewrap, .pp-quality, .pp-awards, .pp-box, .pp-sign, .pp-cols, .pp-notes { break-inside: avoid; }
+  .pp-rate { min-width: 0 !important; }
+  .pp-rate th, .pp-rate td { padding: 6px 2px; }
+  .pp-rate thead th { font-size: 12px; line-height: 1.2; }
+  .pp-rate thead th small { font-size: 10px; }
+  .pp-rate tbody th { width: 62px; }
+  .pp-rate tr.pp-final td { font-size: 13.5px; }
+  .proposal .pp-notes { margin: 6px 0 0; padding-left: 0; font-size: 11px; line-height: 1.42; }
+  .pp-notes li { margin: 1px 0; }
+  .pp-box { padding: 6px 10px; font-size: 11px; line-height: 1.42; }
+  .pp-sign { padding: 8px 6px 0; margin-top: 4px; }
+  .pp-date { font-size: 11.5px; margin-bottom: 2px; }
+  .pp-who { font-size: 15px; }
+  .pp { break-inside: avoid; }
 }
+}
+
+/* ---- 설정: 규격 허용한도 표 (읽기 전용) ---- */
+.tol-set th small { display: block; font-weight: 500; font-size: 10.5px; color: var(--muted); }
+.tol-set td.num { text-align: center; font-weight: 700; color: var(--brand); padding: 9px 2px; }
+
+/* ---- 웹 버전 업데이트 안내 ---- */
+.upd-steps { margin: 8px 0 0; padding-left: 20px; font-size: 13px; color: var(--text); }
+.upd-steps li { margin: 3px 0; }
+.pp-statnote { margin-top: 3px; font-size: 10.5px; color: #8a7d74; text-align: right; }

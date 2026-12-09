@@ -63,6 +63,19 @@
           <p class="hint">내려받은 뒤 파일을 열어 [설치]를 누르세요. 기존 데이터는 그대로 남습니다.</p>`);
         $('#upd-apk').onclick = () => openExternal(latest.apkUrl);
         if (silent) toast('새 버전이 있습니다. 설정에서 확인하세요');
+      } else if (newer && !isNative()) {
+        // PC 웹 버전: 브라우저는 내 PC의 파일을 직접 바꿀 수 없으므로 새 웹 버전 zip을 받아 폴더를 덮어씀
+        // (고객·견적 데이터는 브라우저에 저장되어 있어 폴더를 바꿔도 그대로 남음)
+        setStatus(`<div class="status ok">새 웹 버전 ${esc(latest.version)}이 있습니다</div>
+          ${notes(latest)}
+          <div class="actions"><button class="btn primary" id="upd-web">웹 버전 내려받기</button></div>
+          <ol class="upd-steps">
+            <li>내려받은 zip 파일의 압축을 풉니다.</li>
+            <li>안의 <b>contract-parcel-helper-web</b> 폴더로 지금 쓰는 폴더를 <b>덮어씁니다</b>. (같은 위치에 붙여넣고 ‘바꾸기’)</li>
+            <li>이 창을 새로 고침(F5)하면 새 버전으로 열립니다. 고객·견적 데이터는 그대로 남습니다.</li>
+          </ol>`);
+        $('#upd-web').onclick = () => openExternal(latest.webUrl || latest.releaseUrl);
+        if (silent) toast('새 웹 버전이 있습니다. 설정에서 내려받으세요');
       } else if (newer) {
         setStatus(`<div class="status ok">새 버전 ${esc(latest.version)}이 있습니다</div>
           ${notes(latest)}
@@ -123,7 +136,9 @@
     try { await Updater()?.notifyAppReady(); } catch (e) { /* 웹 미리보기 */ }
     renderVersion(await nativeBuild());
     $('#upd-check').addEventListener('click', () => check());
-    if (isNative() && window.UPDATE_MANIFEST_URL) setTimeout(() => check({ silent: true }), 3000);
+    // 앱과 PC 웹 버전 모두 켤 때 새 버전을 조용히 확인 (개발용 미리보기 주소는 제외)
+    const devPreview = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if (window.UPDATE_MANIFEST_URL && !devPreview) setTimeout(() => check({ silent: true }), 3000);
   }
 
   window.cphUpdater = { check, _cmp: cmp };

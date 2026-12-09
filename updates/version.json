@@ -1,9 +1,11 @@
 {
-  "version": "1.0.15",
-  "bundleUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.15/bundle-1.0.15.zip",
-  "checksum": "b71ec18dbecd6dacec2b00dd5d6870be19965d8b0f1cd7752d3c4ac9d40c1ed5",
+  "version": "1.0.16",
+  "bundleUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.16/bundle-1.0.16.zip",
+  "checksum": "ba1fd07aa8181be564384367d284464e048dd8238eb73d827b237564c075285a",
   "nativeBuild": 5,
   "apkUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.14/contract-parcel-helper-1.0.14.apk",
-  "notes": "요금 계산: '규격별 예상 물량' 표 삭제",
-  "publishedAt": "2026-12-09T03:06:17+00:00"
+  "webUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.16/contract-parcel-helper-web-1.0.16.zip",
+  "releaseUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/tag/v1.0.16",
+  "notes": "제안서: 규격 허용한도 표를 설정(기준요금표 위)으로 옮김, 인쇄 시 A4 한 장에 맞춤, 수상·집배원 수를 최신 보도 기준으로 갱신(NCSI 19년 연속 1위, KCSI 역대 15회 1위, 국토부 평가 A+, 집배원 18,548명)\nPC 웹 버전: 설정 → 업데이트 확인으로 새 웹 버전을 내려받을 수 있음",
+  "publishedAt": "2026-12-09T03:21:50+00:00"
 }

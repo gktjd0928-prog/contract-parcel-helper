@@ -142,6 +142,8 @@ def main():
         'checksum': checksum,
         'nativeBuild': build if a.apk else prev.get('nativeBuild', build),
         'apkUrl': f'{base}/{os.path.basename(apk)}' if apk else prev.get('apkUrl', ''),
+        'webUrl': f'{base}/{os.path.basename(web)}',          # PC 웹 버전 zip (웹 버전 업데이트 버튼이 사용)
+        'releaseUrl': f"https://github.com/{cfg['repo']}/releases/tag/{tag}",
         'notes': a.notes,
         'publishedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
     }

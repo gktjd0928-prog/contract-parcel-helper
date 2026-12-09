@@ -390,25 +390,6 @@
     return `${p.office || '소속 미입력'}${who ? ' : ' + who : ''}${p.phone ? ` ( ☎ ${p.phone} )` : ''}`;
   };
 
-  // 규격 허용한도 (업무처리지침 29쪽 [별표 3] 2.): 중량·크기를 규격별로 한 표에
-  function toleranceBlock() {
-    const t = tariff.tolerance;
-    if (!t) return '';
-    const cols = t.weight.rows.map(([w], i) => ({ w, s: t.size.rows[i][0], wt: t.weight.rows[i][1], st: t.size.rows[i][1] }));
-    return `
-        <div class="pp-sub">■ 규격 허용한도 <small>(우체국 계약소포 업무처리지침)</small></div>
-        <div class="pp-tablewrap"><table class="pp-rate pp-tol">
-          <thead><tr><th>구분</th>${cols.map((c) => `<th>${esc(c.w)}<br><small>(${esc(c.s)})</small></th>`).join('')}</tr></thead>
-          <tbody>
-            <tr><th>중량 허용</th>${cols.map((c) => `<td>${esc(c.wt)}</td>`).join('')}</tr>
-            <tr><th>크기 허용</th>${cols.map((c) => `<td>${esc(c.st)}</td>`).join('')}</tr>
-          </tbody>
-        </table></div>
-        <ul class="pp-notes">
-          <li>★크기는 160cm 이하가 원칙이며, 다량 계약 시 200cm 이하(한 변 130cm 이하)까지 접수할 수 있습니다. 이 경우 30kg(160cm) 요금의 150% 이상을 적용합니다.</li>
-        </ul>`;
-  }
-
   // 제안서용 선 아이콘
   const PI = (() => {
     const s = (d, vb = '0 0 48 48') => `<svg viewBox="${vb}" aria-hidden="true">${d}</svg>`;
@@ -445,6 +426,7 @@
           <div>
             <div class="pp-sub">■ 시설·장비 및 인력</div>
             <div class="pp-stats">${P.overview.stats.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+            ${P.statsNote ? `<div class="pp-statnote">※ ${esc(P.statsNote)}</div>` : ''}
           </div>
           <div>
             <div class="pp-sub">■ 배달 프로세스</div>
@@ -478,8 +460,6 @@
           <li>★${esc(P.basis)}</li>
         </ul>
         ${r.over ? `<div class="status bad no-capture">⚠ 감액 한도(${won(r.limit)}원)를 초과했습니다. 발송 전 조정하세요.</div>` : ''}
-
-        ${toleranceBlock()}
 
         <div class="pp-sub">■ 손해배상</div>
         <div class="pp-box">${esc(P.compensation)}</div>
@@ -742,6 +722,20 @@
     $('#s-title').value = p.title || '';
     $('#s-phone').value = p.phone || '';
     $('#tariff-version').textContent = tariff.version;
+
+    // 규격 허용한도 (업무처리지침 29쪽 [별표 3] 2.) — 읽기 전용
+    const tol = tariff.tolerance;
+    if (tol) {
+      const cols = tol.weight.rows.map(([w], i) => ({ w, s: tol.size.rows[i][0], wt: tol.weight.rows[i][1], st: tol.size.rows[i][1] }));
+      $('#tolerance-table').innerHTML = `
+        <colgroup><col class="c-vol">${cols.map(() => '<col>').join('')}</colgroup>
+        <thead><tr><th>구분</th>${cols.map((c) => `<th>${esc(c.w)}<br><small>${esc(c.s)}</small></th>`).join('')}</tr></thead>
+        <tbody>
+          <tr><td>중량 허용</td>${cols.map((c) => `<td class="num">${esc(c.wt)}</td>`).join('')}</tr>
+          <tr><td>크기 허용</td>${cols.map((c) => `<td class="num">${esc(c.st)}</td>`).join('')}</tr>
+        </tbody>`;
+      $('#tolerance-note').textContent = tol.oversize.join(' ');
+    }
 
     // 열마다 그 열을 기준요금으로 쓰는 마지막 규격 이름 (2kg 열은 초소형과 공유)
     const heads = tariff.rates[0].map((_, c) => tariff.specs.filter((s) => s.baseFrom === c).pop());
