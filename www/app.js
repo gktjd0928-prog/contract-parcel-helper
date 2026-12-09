@@ -176,7 +176,6 @@
     $('#q-years').value = String(quote.years);
     $('#opt-15').checked = !!quote.opt15;
     $('#opt-manual').checked = !!quote.manual;
-    renderQty();
   }
 
   // 계약 기간 선택값(0·1·3)이 이 감액에 맞는지
@@ -252,20 +251,6 @@
             : won(row.final)}</td>
         </tr>`).join('')}
       </tbody>`;
-    renderAverages(r);
-  }
-
-  function renderQty() {
-    $('#qty-grid').innerHTML = tariff.specs.map((s, i) => `
-      <label class="field"><span>${esc(s.name)}</span>
-        <input inputmode="numeric" data-qty="${i}" value="${quote.qty[i] || ''}" placeholder="0">
-      </label>`).join('');
-  }
-  function renderAverages(r) {
-    $('#avg-box').innerHTML = `
-      <div><dt>총 물량</dt><dd>${won(r.totalQty)}통</dd></div>
-      <div><dt>2kg 평균<small>초소형+2kg</small></dt><dd>${r.avg2 == null ? '-' : won(r.avg2) + '원'}</dd></div>
-      <div><dt>5kg 평균<small>초소형~5kg</small></dt><dd>${r.avg5 == null ? '-' : won(r.avg5) + '원'}</dd></div>`;
   }
 
   function refreshCalc() {
@@ -317,17 +302,8 @@
       const v = toInt(e.target.value);
       if (v == null) delete quote.manualRates[k]; else quote.manualRates[k] = v;
       persistCurrent();
-      renderAverages(compute(quote));
     });
     $('#result-table').addEventListener('change', (e) => { if (e.target.dataset.manual != null) renderResult(); });
-
-    $('#qty-grid').addEventListener('input', (e) => {
-      const i = e.target.dataset.qty;
-      if (i == null) return;
-      quote.qty[i] = toInt(e.target.value) || 0;
-      persistCurrent();
-      renderAverages(compute(quote));
-    });
 
     $('#btn-reset').addEventListener('click', () => {
       if (!confirm('입력한 내용을 지우고 새 견적을 시작할까요?')) return;
