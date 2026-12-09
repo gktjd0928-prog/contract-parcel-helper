@@ -1,11 +1,11 @@
 {
-  "version": "1.0.16",
-  "bundleUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.16/bundle-1.0.16.zip",
-  "checksum": "ba1fd07aa8181be564384367d284464e048dd8238eb73d827b237564c075285a",
+  "version": "1.0.17",
+  "bundleUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.17/bundle-1.0.17.zip",
+  "checksum": "cd76759130e70040273a0832b09c56b7f2bef42f1aaa64e2dfe1cc34c1444172",
   "nativeBuild": 5,
   "apkUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.14/contract-parcel-helper-1.0.14.apk",
-  "webUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.16/contract-parcel-helper-web-1.0.16.zip",
-  "releaseUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/tag/v1.0.16",
-  "notes": "제안서: 규격 허용한도 표를 설정(기준요금표 위)으로 옮김, 인쇄 시 A4 한 장에 맞춤, 수상·집배원 수를 최신 보도 기준으로 갱신(NCSI 19년 연속 1위, KCSI 역대 15회 1위, 국토부 평가 A+, 집배원 18,548명)\nPC 웹 버전: 설정 → 업데이트 확인으로 새 웹 버전을 내려받을 수 있음",
-  "publishedAt": "2026-12-09T03:21:50+00:00"
+  "webUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/download/v1.0.17/contract-parcel-helper-web-1.0.17.zip",
+  "releaseUrl": "https://github.com/gktjd0928-prog/contract-parcel-helper/releases/tag/v1.0.17",
+  "notes": "제안서 인쇄 시 A4 한 장을 꽉 채우도록 표·칸 높이 자동 조정",
+  "publishedAt": "2026-12-09T04:43:22+00:00"
 }

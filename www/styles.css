@@ -544,7 +544,22 @@ body::before {
   .pp-date { font-size: 11.5px; margin-bottom: 2px; }
   .pp-who { font-size: 15px; }
   .pp { break-inside: avoid; }
-}
+
+  /* A4 한 쪽을 꽉 채우기: 남는 높이를 표·칸의 행 높이로 나눠 줌.
+     내용이 많아 한 쪽을 넘으면 min-height라서 그냥 늘어남. */
+  .pp { display: flex; flex-direction: column; min-height: calc(100vh - 2mm); }
+  .pp > * { flex: 0 0 auto; }
+  .pp-cols { flex-grow: 1.2; align-items: stretch; }
+  .pp-cols > div { display: flex; flex-direction: column; }
+  .pp-stats { flex: 1 1 auto; align-content: stretch; }
+  .pp-stats div { align-items: center; }
+  .pp-flow { flex: 1 1 auto; }
+  .pp-quality { flex-grow: 1.2; align-content: stretch; align-items: center; }
+  .pp-awards { flex-grow: .3; }
+  .pp-tablewrap { flex-grow: 3; display: flex; flex-direction: column; }
+  .pp-rate { flex: 1 1 auto; height: 100%; }
+  .pp-box { flex-grow: .3; display: flex; align-items: center; }
+  .pp-sign { flex-grow: .5; display: flex; flex-direction: column; justify-content: center; }
 }
 
 /* ---- 설정: 규격 허용한도 표 (읽기 전용) ---- */
